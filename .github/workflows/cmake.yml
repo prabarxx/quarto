@@ -76,25 +76,25 @@ jobs:
           mv "$OUT" quarto.AppImage
 
       - name: Upload Linux bin
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quarto-linux-ubuntu-latest-qt5
           path: build/quarto
 
       - name: Upload Linux DEB
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quarto-linux-ubuntu-latest-qt5-deb
           path: build/quarto.deb
 
       - name: Upload Linux RPM
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quarto-linux-ubuntu-latest-qt5-rpm
           path: build/quarto.rpm
 
       - name: Upload Linux AppImage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quarto-linux-appimage
           path: build/quarto.AppImage
