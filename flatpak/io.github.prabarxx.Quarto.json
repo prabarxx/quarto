@@ -1,0 +1,32 @@
+{
+  "id": "io.github.prabarxx.Quarto",
+  "runtime": "org.kde.Platform",
+  "runtime-version": "5.15-24.08",
+  "sdk": "org.kde.Sdk",
+  "command": "quarto",
+  "finish-args": [
+    "--share=ipc",
+    "--socket=fallback-x11",
+    "--socket=wayland",
+    "--device=dri",
+    "--filesystem=home",
+    "--filesystem=xdg-documents"
+  ],
+  "modules": [
+    {
+      "name": "quarto",
+      "buildsystem": "cmake-ninja",
+      "config-opts": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTS=OFF"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/prabarxx/quarto.git",
+          "branch": "main"
+        }
+      ]
+    }
+  ]
+}

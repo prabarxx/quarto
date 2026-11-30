@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+X-Quarto-Version=@VERSION@
+Name=Quarto
+Comment=Interactive and batch post-processing tool for scanned pages and PDFs
+Exec=quarto %f
+Icon=quarto
+Terminal=false
+X-MultipleArgs=false
+Type=Application
+Categories=Graphics;Office;
+MimeType=application/x-quarto-project;application/x-scantailor-project;

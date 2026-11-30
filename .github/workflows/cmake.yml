@@ -1,0 +1,100 @@
+name: CMake
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+env:
+  BUILD_TYPE: Release
+
+jobs:
+  build-linux-qt5:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --fix-missing \
+            build-essential gcc g++ cmake ninja-build \
+            libjpeg-dev libpng-dev \
+            libtiff6 libtiff-dev zlib1g-dev \
+            libboost-test-dev libboost-dev \
+            qtbase5-dev libqt5svg5-dev \
+            qttools5-dev qttools5-dev-tools \
+            libqt5opengl5-dev \
+            libpthread-stubs0-dev \
+            rpm file libfuse2t64
+
+      - name: Configure CMake
+        run: |
+          cmake -B "${{ github.workspace }}/build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DPORTABLE_VERSION=OFF
+
+      - name: Build
+        run: cmake --build "${{ github.workspace }}/build" --config ${{ env.BUILD_TYPE }} --parallel
+
+      - name: Create DEB package
+        working-directory: "${{ github.workspace }}/build"
+        run: |
+          cpack -G "DEB"
+          mv quarto*.deb quarto.deb
+
+      - name: Create RPM package
+        working-directory: "${{ github.workspace }}/build"
+        run: |
+          cpack -G "RPM"
+          mv quarto*.rpm quarto.rpm
+
+      - name: Create AppImage package
+        working-directory: "${{ github.workspace }}/build"
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          DISABLE_COPYRIGHT_FILES_DEPLOYMENT: "1"
+        run: |
+          cmake --install . --prefix "${PWD}/AppDir/usr"
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          chmod +x linuxdeploy-x86_64.AppImage
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy-plugin-qt-x86_64.AppImage
+          export QMAKE=/usr/bin/qmake
+          ./linuxdeploy-x86_64.AppImage \
+            --appdir AppDir \
+            --plugin qt \
+            --desktop-file "${PWD}/AppDir/usr/share/applications/quarto.desktop" \
+            --icon-file "${{ github.workspace }}/src/resources/quarto.png" \
+            --executable "${PWD}/AppDir/usr/bin/quarto" \
+            --output appimage
+          OUT=$(ls -1 Quarto*.AppImage quarto*.AppImage 2>/dev/null | grep -v linuxdeploy | head -1)
+          mv "$OUT" quarto.AppImage
+
+      - name: Upload Linux bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: quarto-linux-ubuntu-latest-qt5
+          path: build/quarto
+
+      - name: Upload Linux DEB
+        uses: actions/upload-artifact@v4
+        with:
+          name: quarto-linux-ubuntu-latest-qt5-deb
+          path: build/quarto.deb
+
+      - name: Upload Linux RPM
+        uses: actions/upload-artifact@v4
+        with:
+          name: quarto-linux-ubuntu-latest-qt5-rpm
+          path: build/quarto.rpm
+
+      - name: Upload Linux AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: quarto-linux-appimage
+          path: build/quarto.AppImage

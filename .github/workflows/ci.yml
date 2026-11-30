@@ -1,0 +1,35 @@
+# CI: build and run unit tests on push and PR to main/master
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  build-linux:
+    name: Build & Test (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build \
+            qt5-qmake qtbase5-dev libqt5svg5-dev qttools5-dev \
+            libboost-test-dev libboost-dev \
+            libjpeg-dev libpng-dev libtiff-dev zlib1g-dev
+
+      - name: Configure and build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPORTABLE_VERSION=OFF
+          cmake --build build --parallel
+
+      - name: Run unit tests
+        run: |
+          ./build/core_tests --log_level=test_suite
+          ./build/foundation_tests --log_level=message
+          QT_QPA_PLATFORM=offscreen ./build/qt_tests
